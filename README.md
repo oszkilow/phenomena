@@ -1,57 +1,50 @@
 # 🚀 Phenomena API
 
-Phenomena es un microservicio robusto y seguro desarrollado con **Spring Boot**, diseñado para gestionar autenticación de usuarios y acceso a recursos protegidos mediante **JWT (JSON Web Tokens)**.
+Phenomena es un microservicio de backend desarrollado bajo un enfoque de arquitectura segura y escalable. Su propósito principal es gestionar la autenticación de usuarios y el control de acceso a recursos privados, implementando estándares industriales para la protección de datos.
 
-## 🛠️ Tecnologías Utilizadas
-* **Java 21**
-* **Spring Boot 4.0.6**
-* **Spring Security** (Protección de rutas)
-* **JWT** (Autenticación sin estado)
-* **BCrypt** (Hashing de contraseñas)
-* **H2 Database** (Base de datos en memoria)
-* **Lombok** (Reducción de código repetitivo)
-* **Maven** (Gestor de dependencias)
-* 
-* 🛡️ Mantenimiento y Seguridad (Dependabot)
-* 
-Este proyecto cuenta con **GitHub Dependabot** activado. Esto significa que:
-* El repositorio monitorea automáticamente las dependencias de Maven.
-* Se reciben alertas inmediatas si alguna librería (Spring Boot, JWT, etc.) presenta vulnerabilidades de seguridad.
-* Se generan *Pull Requests* automáticos para actualizar las versiones a las más seguras.
+## 🎯 ¿Qué hace este proyecto?
+Este microservicio actúa como un componente central de seguridad, encargado de:
+* **Gestión de Identidades:** Registro y autenticación de usuarios mediante credenciales seguras.
+* **Autenticación sin estado (Stateless):** Implementación de **JWT (JSON Web Tokens)** para permitir la comunicación segura entre cliente y servidor sin necesidad de sesiones en memoria.
+* **Seguridad de Datos:** Aplicación de **BCrypt** para el hashing de contraseñas, garantizando que ninguna credencial sea almacenada o expuesta en texto plano.
+* **Control de Acceso:** Uso de filtros de seguridad (`JwtAuthenticationFilter`) que interceptan y validan cada petición, asegurando que solo usuarios autorizados accedan a los endpoints protegidos.
 
-## ✨ Características Implementadas
-- [x] **Seguridad Avanzada:** Configuración de `SecurityFilterChain`.
-- [x] **Autenticación JWT:** Generación y validación de tokens.
-- [x] **Hashing BCrypt:** Encriptación de contraseñas.
-- [x] **Filtro Personalizado:** `JwtAuthenticationFilter` para interceptar peticiones.
-- [x] **Estructura Escalable:** Código organizado por capas.
+🛡️ Mantenimiento y Seguridad con Dependabot
 
-## 📋 Endpoints Principales
+La integridad de este proyecto es prioridad. Hemos integrado GitHub Dependabot para:
 
-| Método | Endpoint | Descripción | Requiere Auth |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/auth/login` | Obtener token de acceso | No |
-| `GET` | `/api/dashboard` | Acceso a panel privado | **Sí (Bearer)** |
+    Monitoreo Automático: Rastreo constante de todas las dependencias del pom.xml.
+
+    Alertas de Vulnerabilidad: Recepción inmediata de notificaciones si alguna librería detecta fallos de seguridad.
+
+    Actualización Proactiva: Generación de Pull Requests automáticos para mantener el proyecto siempre actualizado con las versiones más recientes y seguras de Spring Boot y otras librerías.
+
+
+## 🛠️ Stack Tecnológico
+* **Core:** Java 21, Spring Boot 4.0.6.
+* **Seguridad:** Spring Security, JWT (JSON Web Tokens), BCryptPasswordEncoder.
+* **Base de Datos:** H2 Database (En memoria para desarrollo ágil).
+* **Herramientas:** Maven (Gestor de dependencias), Lombok.
 
 ## 🏗️ Flujo de Autenticación
-
 ```mermaid
 sequenceDiagram
-    participant Usuario
-    participant API
-    participant BD
-    Usuario->>API: 1. Login (User/Pass)
-    API->>BD: 2. Verificar credenciales (BCrypt)
-    BD-->>API: 3. Datos validados
-    API-->>Usuario: 4. JWT Token
-    Usuario->>API: 5. Petición con Token
-    API-->>Usuario: 6. Recurso Protegido
+    participant U as Usuario
+    participant API as Phenomena API
+    participant BD as Base de Datos
+    U->>API: 1. Login (User/Pass)
+    API->>BD: 2. Validar credenciales (BCrypt)
+    BD-->>API: 3. Datos correctos
+    API-->>U: 4. Generar Token JWT
+    U->>API: 5. Petición protegida (Bearer Token)
+    API-->>U: 6. Recurso Concedido (200 OK)
 
 phenomena/
 ├── src/main/java/com/tipic/phenomena/
-│   ├── config/        # Configuración de Seguridad
-│   ├── controller/    # Endpoints de la API
-│   ├── model/         # Entidades de datos
-│   ├── repository/    # Acceso a base de datos
-│   ├── security/      # Lógica de JWT y Filtros
-│   └── service/       # Lógica de negocio
+│   ├── config/        # Configuración global de SecurityFilterChain
+│   ├── controller/    # Endpoints expuestos (Auth y API)
+│   ├── model/         # Modelos de entidad (User, Role)
+│   ├── repository/    # Acceso a datos (JPA/H2)
+│   ├── security/      # Lógica de JWT (Filter, JwtService)
+│   └── service/       # Lógica de negocio y manejo de usuarios
+
