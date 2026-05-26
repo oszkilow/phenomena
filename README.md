@@ -34,6 +34,7 @@ Este proyecto cuenta con **GitHub Dependabot** activado. Esto significa que:
 | `GET` | `/api/dashboard` | Acceso a panel privado | **Sí (Bearer)** |
 
 ## 🏗️ Flujo de Autenticación
+
 ```mermaid
 sequenceDiagram
     participant Usuario
