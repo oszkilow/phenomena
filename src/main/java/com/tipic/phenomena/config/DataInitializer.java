@@ -1,31 +1,40 @@
 package com.tipic.phenomena.config;
 
-import com.tipic.phenomena.repository.UserRepository;
 import com.tipic.phenomena.model.User;
+import com.tipic.phenomena.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
 
+@Component
+public class DataInitializer implements CommandLineRunner {
 
-@Configuration
-public class DataInitializer {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-
-    @Bean
-    CommandLineRunner initDataBase(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        return args -> {
-            if(userRepository.findByUsername("admin").isEmpty()) {
-                User admin = new User();
-                admin.setUsername("admin");
-                // Encriptamos la contraseña "admin123"
-                admin.setPassword(passwordEncoder.encode("admin123"));
-
-                userRepository.save(admin);
-                System.out.println("Usuario administrador creado correctamente");
-
-
-            }
-        };
+    // Constructor para inyectar las dependencias
+    public DataInitializer(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
-}
+
+    @Override
+    public void run(String... args) throws Exception {
+        // 1. Limpiamos cualquier residuo previo en la tabla
+        userRepository.deleteAll();
+
+        System.out.println("Cargando 8 clientes de prueba en H2...");
+
+        // 2. Registramos los 8 clientes limpios
+        for (int i = 1; i <= 8; i++) {
+            User cliente = new User();
+            cliente.setUsername("cliente" + i);
+            cliente.setPassword(passwordEncoder.encode("pass" + i));
+            cliente.setEmail("cliente" + i + "@phenomena.com");
+
+            userRepository.save(cliente);
+        }
+
+        System.out.println("¡Los 8 clientes han sido creados con éxito!");
+    }
+} // <--- Esta llave cierra la clase DataInitializer. ¡Es fundamental!

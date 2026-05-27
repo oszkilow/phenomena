@@ -27,14 +27,17 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // Creamos la instancia del filtro directamente aquí para evitar conflictos de beans
+        JwtAuthenticationFilter customFilter = new JwtAuthenticationFilter(jwtService);
+
         http
-                .csrf(csrf -> csrf.disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable()) // 1. Deshabilitar CSRF
+                .headers(headers -> headers.frameOptions(frame -> frame.disable())) // 2. Permitir frames
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/hello", "/auth/login").permitAll()
+                        .requestMatchers("/h2-console/**").permitAll() // 3. H2 console libre
                         .anyRequest().authenticated()
-                )
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+
+                );
 
         return http.build();
     }
